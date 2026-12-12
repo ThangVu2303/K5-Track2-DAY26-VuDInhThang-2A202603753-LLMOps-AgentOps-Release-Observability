@@ -1,0 +1,7 @@
+$ python src/run.py rollback --to-version 2 --reason v3 dùng logix-pro: p95 và cost vượt ngưỡng policy gate-v1, đưa production về v2 --ticket INC-2601
+Đã rollback: production -> v2 (release rel-58776ac83c)
+
+
+real	0m1.923s
+user	0m0.000s
+sys	0m0.000s

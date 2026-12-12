@@ -18,6 +18,15 @@
       "commit_message": "v2: thêm luật escalate (v1 chỉ đúng 65%) và luật P1/P2/P3 (v1 đúng 70%), kèm một ví dụ; giữ nguyên model, params, tools",
       "created_at": "2026-12-12T16:23:49+00:00",
       "langfuse_version": 2
+    },
+    {
+      "version": 3,
+      "digest": "sha256:eb62e2df81787249",
+      "bundle_path": "release/bundles/v3-hotfix.yaml",
+      "model": "logix-pro",
+      "commit_message": "Nâng model để tăng chất lượng phân loại",
+      "created_at": "2026-12-12T16:24:50+00:00",
+      "langfuse_version": 3
     }
   ],
   "labels": {
@@ -37,6 +46,20 @@
       "to": 2,
       "at": "2026-12-12T16:23:54+00:00",
       "reason": "gate PASS (rel-1bcf7da2ba)"
+    },
+    {
+      "label": "production",
+      "from": 2,
+      "to": 3,
+      "at": "2026-12-12T16:24:55+00:00",
+      "reason": "override emergency-promotion-v1: Sales yêu cầu phát hành ngay trong tối; chấp nhận rủi ro p95 và cost vượt ngưỡng, theo dõi production và sẵn sàng rollback về v2 (INC-2601, rel-df326ce808)"
+    },
+    {
+      "label": "production",
+      "from": 3,
+      "to": 2,
+      "at": "2026-12-12T16:25:00+00:00",
+      "reason": "rollback: v3 dùng logix-pro: p95 và cost vượt ngưỡng policy gate-v1, đưa production về v2 (INC-2601)"
     }
   ]
 }
