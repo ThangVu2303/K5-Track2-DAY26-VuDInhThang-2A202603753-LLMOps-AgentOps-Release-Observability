@@ -4,7 +4,7 @@
 
 - Họ tên: Vũ Đình Thắng
 - MSSV (trùng `student.yaml`): 2A202603753
-- Email: _(tự điền — repo đang public)_
+- Email: 26ai.thangvd2@vinuni.edu.vn
 - Link repository: https://github.com/ThangVu2303/K5-Track2-DAY26-VuDInhThang-2A202603753-LLMOps-AgentOps-Release-Observability
 - Dataset version: `ds-9c591afd97` (dữ liệu thường), `ds-15ae2cf4ac` (cao điểm)
 - Hệ điều hành / Python: Windows 11 / Python 3.11.9
@@ -144,8 +144,21 @@ Ngưỡng đề xuất: PSI 0,1–0,2 chỉ ghi nhận. Báo động khi PSI > 0
 
 ## 9. Tự đánh giá
 
-- Điểm tự chấm theo `RUBRIC.md` (C1–C6, bonus): _(tự điền)_
-- Điều học được nhiều nhất: _(tự điền)_
+**Điểm tự chấm theo `RUBRIC.md`** (chưa biết kết quả test ẩn):
+
+| Tiêu chí | Tự chấm | Lý do |
+|---|---:|---|
+| C1 — Trace agent ADK | 10/10 | Đủ 4 trace đúng yêu cầu, đã kiểm chứng `run_async()` bằng thử nghiệm |
+| C2 — Release unit và baseline | 15/15 | Test digest đạt, report có trace, chỉ ra `escalate` yếu nhất kèm 3 trace |
+| C3 — Eval gate | 24/25 | Test công khai đạt, đủ log INCONCLUSIVE và FAIL. Trừ 1 vì chưa tự viết test biên cho gate |
+| C4 — Candidate và phát hành | 18/20 | v2 PASS, score tăng 16,7 điểm %. Trừ 2 vì `escalate` mới đạt 85%, còn sai 3 ticket |
+| C5 — Sự cố hotfix | 19/20 | Đủ blocked, override, rollback và nguyên nhân gốc. Trừ 1 vì sự cố là diễn tập, từ lúc bị chặn đến rollback chỉ 11 giây |
+| C6 — Báo cáo và nộp bài | 9/10 | Đủ file và ảnh. Trừ 1 vì phần soạn thảo có AI hỗ trợ nhiều |
+| **Tổng** | **95/100** | |
+| Bonus B1 | 5/5 | 4 test riêng, bắt được lỗi bốc thăm lại ở mỗi lượt |
+| Bonus B2 | 4/5 | Có PSI và ngưỡng đề xuất. Trừ 1 vì mẫu 20 ticket quá nhỏ để kết luận về drift |
+
+**Điều học được nhiều nhất:** điểm chất lượng tăng không có nghĩa là bản đó nên được phát hành. Hotfix của tôi nâng score từ 91,7% lên 98,3%, nhìn riêng chất lượng thì tốt hơn v2, nhưng cost gấp 16,6 lần và p95 gấp 1,74 lần. Chỉ khi so với baseline trên nhiều chiều cùng lúc mới thấy vấn đề, còn hai ngưỡng tuyệt đối trong policy đều cho qua. Nhờ mỗi bản có version và digest rõ ràng, việc đưa production về v2 chỉ là dời một nhãn, mất 1,9 giây.
 
 ## 10. Tài liệu tham khảo
 
