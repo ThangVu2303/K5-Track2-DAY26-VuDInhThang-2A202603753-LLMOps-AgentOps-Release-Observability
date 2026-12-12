@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .evaluate import evaluate, save_report
-from .gate import decide
+from .gate import DECISIONS, decide
 
 AUDIT_FIELDS = (
     "release_id", "timestamp", "actor", "stage", "decision", "action",
@@ -33,6 +33,16 @@ def append_audit(path, record: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def _validate_override(override: dict, policy: dict) -> None:
+    allowed = policy.get("allowed_overrides") or []
+    if override.get("name") not in allowed:
+        raise ValueError(f"Override '{override.get('name')}' không nằm trong allowed_overrides {allowed}.")
+    for key in ("reason", "ticket"):
+        value = override.get(key)
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"Override '{override['name']}' cần --{key} không rỗng để lưu vết.")
 
 
 def decide_and_record(*, release_id: str, gate_result: dict, candidate, baseline_entry: dict, registry, audit_path, policy: dict,
@@ -63,8 +73,38 @@ def decide_and_record(*, release_id: str, gate_result: dict, candidate, baseline
        stage = "production"; override = dict override (nếu có) hoặc None;
        production_version_after = version đang giữ nhãn production SAU khi xử lý xong.
     """
-    # TODO CP4: hoàn thành hàm này.
-    raise NotImplementedError("TODO CP4: decide_and_record")
+    decision = gate_result["decision"]
+    if decision not in DECISIONS:
+        raise ValueError(f"Kết quả gate không hợp lệ: {decision!r}")
+    # Kiểm tra trước mọi thao tác ghi: override sai thì registry và audit giữ nguyên.
+    if override is not None:
+        _validate_override(override, policy)
+
+    entry = registry.register(candidate)
+
+    if decision == "PASS":
+        action = "promoted"
+        reason = f"gate PASS ({release_id})"
+    elif override is not None:
+        action = "override-promoted"
+        reason = f"override {override['name']}: {override['reason']} ({override['ticket']}, {release_id})"
+    else:
+        action = "blocked" if decision == "FAIL" else "paused"
+        reason = None
+    if reason is not None:
+        registry.set_label(entry["version"], "production", reason)
+
+    record = {
+        "release_id": release_id, "timestamp": now(), "actor": actor, "stage": "production",
+        "decision": decision, "action": action,
+        "candidate_version": entry["version"], "candidate_digest": entry["digest"],
+        "baseline_version": baseline_entry["version"], "baseline_digest": baseline_entry["digest"],
+        "policy_version": policy["policy_version"], "dataset_version": dataset_version, "evidence": evidence,
+        "override": override,
+        "production_version_after": registry.by_label("production")["version"],
+    }
+    append_audit(audit_path, record)
+    return record
 
 
 # ---------------------------------------------------------------------------
