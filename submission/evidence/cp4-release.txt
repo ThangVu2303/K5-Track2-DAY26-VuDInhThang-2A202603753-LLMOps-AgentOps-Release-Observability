@@ -1,0 +1,34 @@
+$ python src/run.py release --candidate release/bundles/v2.yaml --judge-timeout 0.3
+baseline : n=20 (chấm 14, coverage 70.0%) | score 76.2% [cat 92.9%, pri 64.3%, esc 71.4%] | json_valid 100.0% | tool_err 0.0% | p95 1084 ms | cost/item $0.000064
+candidate: n=20 (chấm 14, coverage 70.0%) | score 92.9% [cat 100.0%, pri 100.0%, esc 78.6%] | json_valid 100.0% | tool_err 0.0% | p95 1160 ms | cost/item $0.000091
+
+GATE (gate-v1): INCONCLUSIVE
+  - baseline: judge_coverage = 0.7000 < min_judge_coverage = 0.9
+  - candidate: judge_coverage = 0.7000 < min_judge_coverage = 0.9
+
+=> PAUSED | release rel-ceaf63981b | candidate v2 | production hiện tại: v1
+   evidence: {'baseline': 'submission/reports/rel-ceaf63981b-baseline.json', 'candidate': 'submission/reports/rel-ceaf63981b-candidate.json', 'gate': 'submission/reports/rel-ceaf63981b-gate.json'}
+
+$ python src/run.py release --candidate release/bundles/v2.yaml
+baseline : n=20 (chấm 20, coverage 100.0%) | score 75.0% [cat 90.0%, pri 70.0%, esc 65.0%] | json_valid 100.0% | tool_err 0.0% | p95 1084 ms | cost/item $0.000064
+candidate: n=20 (chấm 20, coverage 100.0%) | score 91.7% [cat 95.0%, pri 95.0%, esc 85.0%] | json_valid 100.0% | tool_err 0.0% | p95 1160 ms | cost/item $0.000091
+
+GATE (gate-v1): PASS
+  [OK ] json_valid_rate          1.0000 >= 0.95
+  [OK ] tool_error_rate          0.0000 <= 0.05
+  [OK ] score_drop              -0.1667 <= 0.02
+  [OK ] p95_latency_ratio        1.0693 <= 1.3
+  [OK ] cost_ratio               1.4219 <= 2.0
+
+=> PROMOTED | release rel-1bcf7da2ba | candidate v2 | production hiện tại: v2
+   evidence: {'baseline': 'submission/reports/rel-1bcf7da2ba-baseline.json', 'candidate': 'submission/reports/rel-1bcf7da2ba-candidate.json', 'gate': 'submission/reports/rel-1bcf7da2ba-gate.json'}
+
+$ python src/run.py status
+production -> v2 sha256:61536452456235b4 (release/bundles/v2.yaml)
+  v1 sha256:417e8368e80dc27a logix-mini release/bundles/v1.yaml | v1 baseline production
+  v2 sha256:61536452456235b4 logix-mini release/bundles/v2.yaml | v2: thêm luật escalate (v1 chỉ đúng 65%) và luật P1/P2/P3 (v1 đúng 70%), kèm một ví dụ; giữ nguyên model, params, tools <- production
+
+Audit gần nhất:
+  2026-12-12T16:23:49+00:00 rel-ceaf63981b INCONCLUSIVE paused             v2 -> production v1
+  2026-12-12T16:23:54+00:00 rel-1bcf7da2ba PASS         promoted           v2 -> production v2
+
